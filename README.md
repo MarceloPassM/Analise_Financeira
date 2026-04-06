@@ -69,6 +69,8 @@ data,descricao,valor
 | `descricao` | Texto livre                      | `Mercado Extra` |
 | `valor`     | Número negativo (ponto decimal)  | `-189.50`       |
 
+> **Exportando do Google Sheets ou Excel:** os dados precisam começar na célula A1, sem linhas ou colunas vazias antes. Caso contrário o CSV será gerado com vírgulas extras e o programa não conseguirá ler o arquivo.
+
 ---
 
 ## ⚙️ Funcionalidades
