@@ -1,9 +1,4 @@
-"""
-categories.py
-=============
-Define as categorias de despesas e a lógica de categorização automática
-por palavras-chave encontradas na descrição da transação.
-"""
+"""Define as categorias de despesas e a lógica de categorização automática."""
 
 CATEGORIES: dict[str, list[str]] = {
     "Alimentação": [
@@ -46,29 +41,7 @@ COLORS: dict[str, str] = {
 
 
 def categorize(descricao: str) -> str:
-    """
-    Classifica uma despesa em uma categoria com base na sua descrição.
-
-    Percorre o dicionário CATEGORIES e retorna a primeira categoria cujas
-    palavras-chave estejam presentes na descrição (case-insensitive).
-
-    Parâmetros
-    ----------
-    descricao : str
-        Texto descritivo da transação.
-
-    Retorna
-    -------
-    str
-        Nome da categoria encontrada ou 'Outros' como fallback.
-
-    Exemplo
-    -------
-    >>> categorize("IFood jantar")
-    'Alimentação'
-    >>> categorize("Conta de Luz")
-    'Contas'
-    """
+    """Retorna a categoria da despesa com base em palavras-chave da descrição."""
     desc = str(descricao).lower()
     for categoria, keywords in CATEGORIES.items():
         if any(kw in desc for kw in keywords):
