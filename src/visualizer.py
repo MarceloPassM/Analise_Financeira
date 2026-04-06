@@ -29,7 +29,7 @@ def _salvar(nome: str) -> None:
     caminho = os.path.join(OUTPUT_DIR, nome)
     plt.savefig(caminho, bbox_inches="tight", dpi=150)
     plt.close()
-    print(f"   💾 {caminho}")
+    print(f"{caminho}")
 
 
 def grafico_pizza(por_categoria: pd.Series) -> None:
@@ -249,11 +249,11 @@ def gerar_todos_graficos(df: pd.DataFrame, por_categoria: pd.Series, por_mes: pd
     por_categoria : pd.Series     — total por categoria
     por_mes       : pd.Series     — total por mês
     """
-    print("\n📊 Gerando gráficos...")
+    print("\nGerando gráficos...")
     grafico_pizza(por_categoria)
     grafico_barras(por_categoria)
     grafico_linha_mensal(por_mes)
     grafico_linha_categorias(df)
     grafico_distribuicao(df)
     grafico_dia_semana(df)
-    print("   ✅ Todos os gráficos salvos em outputs/")
+    print("Todos os gráficos salvos em outputs/")

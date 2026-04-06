@@ -35,7 +35,7 @@ def exportar_resultados(
     _exportar_resumo_categorias(resumo_cat)
     _exportar_evolucao_mensal(evolucao_mensal)
 
-    print("   ✅ Arquivos exportados em outputs/")
+    print("Arquivos exportados em outputs/")
 
 
 def _exportar_gastos_tratados(df: pd.DataFrame) -> None:
@@ -65,7 +65,7 @@ def _exportar_gastos_tratados(df: pd.DataFrame) -> None:
             for cell in row:
                 cell.number_format = 'R$ #,##0.00'
 
-    print(f"   💾 {caminho}")
+    print(f"{caminho}")
 
 
 def _exportar_resumo_categorias(resumo_cat: pd.DataFrame) -> None:
@@ -99,7 +99,7 @@ def _exportar_resumo_categorias(resumo_cat: pd.DataFrame) -> None:
             for cell in row:
                 cell.number_format = '0.00"%"'
 
-    print(f"   💾 {caminho}")
+    print(f"{caminho}")
 
 
 def _exportar_evolucao_mensal(evolucao_mensal: pd.DataFrame) -> None:
@@ -126,4 +126,4 @@ def _exportar_evolucao_mensal(evolucao_mensal: pd.DataFrame) -> None:
             for cell in row:
                 cell.number_format = '0.00"%"'
 
-    print(f"   💾 {caminho}")
+    print(f"{caminho}")

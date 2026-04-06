@@ -34,13 +34,13 @@ def executar_pipeline(filepath: str) -> None:
         Caminho para o arquivo CSV de despesas.
     """
     print("=" * 55)
-    print("  📊 ANALISADOR DE GASTOS PESSOAIS")
+    print("ANALISADOR DE GASTOS PESSOAIS")
     print("=" * 55)
-    print(f"\n📂 Arquivo: {filepath}")
+    print(f"\nArquivo: {filepath}")
 
-    print("\n⏳ Carregando e tratando dados...")
+    print("\nCarregando e tratando dados...")
     df = load_and_clean(filepath)
-    print(f"   ✅ {len(df)} despesas carregadas "
+    print(f"{len(df)} despesas carregadas "
           f"({df['data'].min().date()} → {df['data'].max().date()})")
 
     metricas      = calcular_metricas(df)
@@ -58,11 +58,11 @@ def executar_pipeline(filepath: str) -> None:
 
     gerar_todos_graficos(df, por_categoria, por_mes)
 
-    print("\n📤 Exportando resultados...")
+    print("\nExportando resultados...")
     exportar_resultados(df, resumo_cat, evolucao)
 
     print("\n" + "=" * 55)
-    print("  ✅ ANÁLISE CONCLUÍDA — veja a pasta outputs/")
+    print("ANÁLISE CONCLUÍDA — veja a pasta outputs/")
     print("=" * 55 + "\n")
 
 
@@ -92,7 +92,7 @@ def _imprimir_categorias(resumo: pd.DataFrame) -> None:
 
 
 def _imprimir_mensal(evolucao: pd.DataFrame) -> None:
-    print("\n  EVOLUÇÃO MENSAL")
+    print("\nEVOLUÇÃO MENSAL")
     print("─" * 45)
     for _, row in evolucao.iterrows():
         variacao = f"{row['variacao_pct']:+.1f}%" if pd.notna(row["variacao_pct"]) else "  —  "
@@ -102,7 +102,7 @@ def _imprimir_mensal(evolucao: pd.DataFrame) -> None:
 
 def _imprimir_insights(insights: list[dict]) -> None:
     print("\n" + "─" * 45)
-    print("  💡 INSIGHTS AUTOMÁTICOS")
+    print("INSIGHTS AUTOMÁTICOS")
     print("─" * 45)
     for ins in insights:
         emoji = EMOJI.get(ins["tipo"], "•")
