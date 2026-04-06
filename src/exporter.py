@@ -1,12 +1,12 @@
 """
 exporter.py
 ===========
-Exportação dos resultados da análise para arquivos CSV (RF09).
+Exportação dos resultados da análise para arquivos Excel (RF09).
 
 Arquivos gerados em outputs/:
-    - gastos_tratados.csv     : dataset completo tratado e categorizado
-    - resumo_categorias.csv   : total, percentual e média por categoria
-    - evolucao_mensal.csv     : total e variação mês a mês
+    - gastos_tratados.xlsx    : dataset completo tratado e categorizado
+    - resumo_categorias.xlsx  : total, percentual e média por categoria
+    - evolucao_mensal.xlsx    : total e variação mês a mês
 """
 
 import os
@@ -21,7 +21,7 @@ def exportar_resultados(
     evolucao_mensal: pd.DataFrame,
 ) -> None:
     """
-    Exporta os principais resultados da análise como arquivos CSV.
+    Exporta os principais resultados da análise como arquivos Excel.
 
     Parâmetros
     ----------
@@ -31,31 +31,99 @@ def exportar_resultados(
     """
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-    # gastos_tratados.csv
-    df_export = df[["data", "descricao", "categoria", "valor_abs", "mes"]].copy()
-    df_export.columns = ["data", "descricao", "categoria", "valor", "mes"]
-    df_export["data"]  = df_export["data"].dt.strftime("%d/%m/%Y")
-    df_export["valor"] = df_export["valor"].round(2)
-    _salvar_csv(df_export, "gastos_tratados.csv", index=False)
+    _exportar_gastos_tratados(df)
+    _exportar_resumo_categorias(resumo_cat)
+    _exportar_evolucao_mensal(evolucao_mensal)
 
-    # resumo_categorias.csv
-    resumo = resumo_cat.copy()
-    resumo["total"]       = resumo["total"].round(2)
-    resumo["media"]       = resumo["media"].round(2)
-    resumo["percentual"]  = resumo["percentual"].round(2).astype(str) + "%"
-    _salvar_csv(resumo, "resumo_categorias.csv")
-
-    # evolucao_mensal.csv
-    mensal = evolucao_mensal.copy()
-    mensal["total"]        = mensal["total"].round(2)
-    mensal["variacao_pct"] = mensal["variacao_pct"].round(2).astype(str).replace("nan", "-") + "%"
-    mensal.loc[mensal["variacao_pct"].str.startswith("nan"), "variacao_pct"] = "-"
-    _salvar_csv(mensal, "evolucao_mensal.csv", index=False)
-
-    print("   ✅ CSVs exportados em outputs/")
+    print("   ✅ Arquivos exportados em outputs/")
 
 
-def _salvar_csv(df: pd.DataFrame, nome: str, index: bool = True) -> None:
-    caminho = os.path.join(OUTPUT_DIR, nome)
-    df.to_csv(caminho, index=index, sep=";", decimal=",", encoding="utf-8-sig")
+def _exportar_gastos_tratados(df: pd.DataFrame) -> None:
+    caminho = os.path.join(OUTPUT_DIR, "gastos_tratados.xlsx")
+
+    export = df[["data", "descricao", "categoria", "valor_abs", "mes"]].copy()
+    export.columns = ["Data", "Descrição", "Categoria", "Valor (R$)", "Mês"]
+    export["Valor (R$)"] = export["Valor (R$)"].round(2)
+
+    with pd.ExcelWriter(caminho, engine="openpyxl") as writer:
+        export.to_excel(writer, index=False, sheet_name="Gastos")
+        ws = writer.sheets["Gastos"]
+
+        # Largura das colunas
+        ws.column_dimensions["A"].width = 14
+        ws.column_dimensions["B"].width = 30
+        ws.column_dimensions["C"].width = 16
+        ws.column_dimensions["D"].width = 14
+        ws.column_dimensions["E"].width = 12
+
+        # Formato de data e moeda
+        for row in ws.iter_rows(min_row=2, min_col=1, max_col=1):
+            for cell in row:
+                cell.number_format = "DD/MM/YYYY"
+
+        for row in ws.iter_rows(min_row=2, min_col=4, max_col=4):
+            for cell in row:
+                cell.number_format = 'R$ #,##0.00'
+
+    print(f"   💾 {caminho}")
+
+
+def _exportar_resumo_categorias(resumo_cat: pd.DataFrame) -> None:
+    caminho = os.path.join(OUTPUT_DIR, "resumo_categorias.xlsx")
+
+    export = resumo_cat.copy().reset_index()
+    export.columns = ["Categoria", "Total (R$)", "Transações", "Média (R$)", "Percentual (%)"]
+    export["Total (R$)"]    = export["Total (R$)"].round(2)
+    export["Média (R$)"]    = export["Média (R$)"].round(2)
+    export["Percentual (%)"] = export["Percentual (%)"].round(2)
+
+    with pd.ExcelWriter(caminho, engine="openpyxl") as writer:
+        export.to_excel(writer, index=False, sheet_name="Categorias")
+        ws = writer.sheets["Categorias"]
+
+        ws.column_dimensions["A"].width = 16
+        ws.column_dimensions["B"].width = 14
+        ws.column_dimensions["C"].width = 14
+        ws.column_dimensions["D"].width = 14
+        ws.column_dimensions["E"].width = 16
+
+        for row in ws.iter_rows(min_row=2, min_col=2, max_col=2):
+            for cell in row:
+                cell.number_format = 'R$ #,##0.00'
+
+        for row in ws.iter_rows(min_row=2, min_col=4, max_col=4):
+            for cell in row:
+                cell.number_format = 'R$ #,##0.00'
+
+        for row in ws.iter_rows(min_row=2, min_col=5, max_col=5):
+            for cell in row:
+                cell.number_format = '0.00"%"'
+
+    print(f"   💾 {caminho}")
+
+
+def _exportar_evolucao_mensal(evolucao_mensal: pd.DataFrame) -> None:
+    caminho = os.path.join(OUTPUT_DIR, "evolucao_mensal.xlsx")
+
+    export = evolucao_mensal.copy()
+    export.columns = ["Mês", "Total (R$)", "Variação (%)"]
+    export["Total (R$)"]   = export["Total (R$)"].round(2)
+    export["Variação (%)"] = export["Variação (%)"].round(2)
+
+    with pd.ExcelWriter(caminho, engine="openpyxl") as writer:
+        export.to_excel(writer, index=False, sheet_name="Mensal")
+        ws = writer.sheets["Mensal"]
+
+        ws.column_dimensions["A"].width = 12
+        ws.column_dimensions["B"].width = 14
+        ws.column_dimensions["C"].width = 14
+
+        for row in ws.iter_rows(min_row=2, min_col=2, max_col=2):
+            for cell in row:
+                cell.number_format = 'R$ #,##0.00'
+
+        for row in ws.iter_rows(min_row=2, min_col=3, max_col=3):
+            for cell in row:
+                cell.number_format = '0.00"%"'
+
     print(f"   💾 {caminho}")
